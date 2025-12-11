@@ -1,10 +1,11 @@
+from pages.base_page import BasePage
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 import allure
 
-class OrderPage:
+class OrderPage(BasePage):
     yandex_logo = [By.CLASS_NAME, "Header_LogoYandex__3TSOI"]
     scooter_logo = [By.CLASS_NAME, "Header_LogoScooter__3lsAR"]
 
@@ -33,88 +34,85 @@ class OrderPage:
 
     @allure.step("Кликаем на лого Яндекс")
     def click_yandex_logo(self):
-        self.driver.find_element(*self.yandex_logo).click()
+        self.click(self.yandex_logo)
 
     @allure.step("Кликаем на лого Самокат")
     def click_scooter_logo(self):
-        self.driver.find_element(*self.scooter_logo).click()
+        self.click(self.scooter_logo)
 
     @allure.step("Заполняем поле Имя")
     def set_name(self, name):
-        self.driver.find_element(*self.name_field).send_keys(name)
+        self.send_keys(self.name_field, name)
     
     @allure.step("Заполняем поле Фамилия")
     def set_lastname(self, lastname):
-        self.driver.find_element(*self.lastname_field).send_keys(lastname)
+        self.send_keys(self.lastname_field, lastname)
 
     @allure.step("Заполняем поле для адреса")
     def set_address(self, address):
-        self.driver.find_element(*self.address_field).send_keys(address)
+        self.send_keys(self.address_field, address)
     
     @allure.step("Открываем список станций метро")
     def open_station_list(self):
-        self.driver.find_element(*self.metro_station_field).click()
-        WebDriverWait(self.driver, 5).until(EC.presence_of_all_elements_located(self.metro_station_list))
+        self.click(self.metro_station_field)
+        self.wait_presence(self.metro_station_list)
 
     @allure.step("Выбираем станцию метро")
     def select_station(self, station_index):
-        station_list = self.driver.find_elements(*self.metro_station_list)
-        self.driver.execute_script("arguments[0].scrollIntoView();", station_list[station_index])
+        station_list = self.finds(self.metro_station_list)
+        self.scroll_to(station_list[station_index])
         station_list[station_index].click()
     
     @allure.step("Заполняем поле с номером телефона")
     def set_phone(self, phone):
-        self.driver.find_element(*self.phone_field).send_keys(phone)
+        self.send_keys(self.phone_field, phone)
     
     @allure.step("Кликаем кнопку Далее")
     def click_next_button(self):
-        self.driver.find_element(*self.button_next).click()
+        self.click(self.button_next)
 
     @allure.step("Заполняем поле с датой доставки самоката")
     def set_date(self, date):
-        self.driver.find_element(*self.date_field).send_keys(date)
-        self.driver.find_element(*self.date_field).send_keys(Keys.ENTER)
+        self.send_keys(self.date_field, date)
+        self.send_keys(self.date_field, Keys.ENTER)
 
     @allure.step("Кликаем по полю выбора продолжительности аренды")
     def click_rental_period_field(self):
-        self.driver.find_element(*self.rental_period_field).click()
+        self.click(self.rental_period_field)
     
     @allure.step("Выбираем на сколько суток хотим арендовать")
     def set_rental_period_option(self, days):
-        options = self.driver.find_elements(*self.rental_period_options)
+        options = self.finds(self.rental_period_options)
         options[days].click()
 
     @allure.step("Выбираем в чек-боксе цвет самоката") 
     def set_color(self, color_option):
-        colors = self.driver.find_elements(*self.color_checkbox_options)
+        colors = self.finds(self.color_checkbox_options)
         colors[color_option].click()
     
     @allure.step("Заполняем поле для комментария")
     def set_comment(self, comment_text=None):
-        self.driver.find_element(*self.comment_field).send_keys(comment_text)
+        self.send_keys(self.comment_field, comment_text)
     
     @allure.step("Кликаем кнопку Заказать")
     def click_order_button(self):
-        self.driver.find_element(*self.button_order).click()
+        self.click(self.button_order)
 
     @allure.step("Ожидаем загрузки окна подтверждения заказа")
     def wait_for_confirmation_window(self):
-        WebDriverWait(self.driver, 5).until(EC.visibility_of_element_located(self.confirm_window))
+        self.wait_visible(self.confirm_window)
     
     @allure.step("Ожидаем загрузки окна с сообщением об успешном оформлении заказа")
     def wair_for_success_window(self):
-        WebDriverWait(self.driver, 5).until(EC.visibility_of_element_located(self.success_window))
+        self.wait_visible(self.success_window)
     
     @allure.step("Кликаем по кнопке Подствердить")
     def click_confirm_button(self):
-        self.driver.find_element(*self.confirm_button).click()
+        self.click(self.confirm_button)
 
     @allure.step("Проверяем появление окна с сообщением об успешном оформлении заказа")
     def check_success_window_isdisplayed(self):
-        assert self.driver.find_element(*self.success_window).is_displayed()
-
-    def swith_to_new_tab(self):
-        self.driver.switch_to.window(self.driver.window_handles[-1])
+        assert self.find(self.success_window).is_displayed()
 
     @allure.step("Заполнряем поля в окне с личной информацией")
     def fill_personal_information(self, name, lastname, address, station, phone):
