@@ -8,10 +8,11 @@ class TestsMainPageFaq:
     
     driver = None
 
-
-    @classmethod
-    def setup_class(cls):
-        cls.driver = webdriver.Firefox()
+    def setup_method(self, method):
+        self.driver = webdriver.Firefox()
+    
+    def teardown_method(self, method):
+        self.driver.quit()
 
     answer_text = [
         'Сутки — 400 рублей. Оплата курьеру — наличными или картой.',
@@ -34,7 +35,3 @@ class TestsMainPageFaq:
         answer = main_page.get_faq_answer_text_by_index(index)
 
         assert answer == expected_answer
-
-    @classmethod
-    def teardown_class(cls):
-        cls.driver.quit()
